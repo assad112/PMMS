@@ -24,11 +24,11 @@ class _EmbroideryListScreenState extends State<EmbroideryListScreen>
 
   // للتحكم في التحميل التلقائي
   final ScrollController _scrollController = ScrollController();
-  
+
   // معرف الخياط الحالي
   String? _currentTailorId;
   bool _isLoadingUser = true;
-  
+
   // للتحكم في حالة رفع الصورة
   bool _isUploadingImage = false;
 
@@ -39,7 +39,7 @@ class _EmbroideryListScreenState extends State<EmbroideryListScreen>
     _setupScrollListener();
     _loadCurrentTailor();
   }
-  
+
   // جلب معرف الخياط الحالي
   Future<void> _loadCurrentTailor() async {
     try {
@@ -107,7 +107,7 @@ class _EmbroideryListScreenState extends State<EmbroideryListScreen>
   Future<void> _uploadEmbroideryImage() async {
     // التحقق من أن الـ widget ما زال موجوداً
     if (!mounted) return;
-    
+
     // التحقق من أن معرف الخياط موجود
     if (_currentTailorId == null) {
       _showErrorSnackBar('خطأ: لم يتم تحديد معرف الخياط');
@@ -122,7 +122,7 @@ class _EmbroideryListScreenState extends State<EmbroideryListScreen>
 
     try {
       setState(() => _isUploadingImage = true);
-      
+
       // اختيار الصورة
       final ImagePicker picker = ImagePicker();
       final XFile? image = await picker.pickImage(
@@ -141,9 +141,9 @@ class _EmbroideryListScreenState extends State<EmbroideryListScreen>
 
       // عرض dialog للوصف
       final description = await _showDescriptionDialog();
-      
+
       if (!mounted) return;
-      
+
       if (description == null || description.isEmpty) {
         setState(() => _isUploadingImage = false);
         return;
@@ -165,7 +165,7 @@ class _EmbroideryListScreenState extends State<EmbroideryListScreen>
 
       final File imageFile = File(image.path);
       final UploadTask uploadTask = storageRef.putFile(imageFile);
-      
+
       final TaskSnapshot snapshot = await uploadTask;
       final String downloadUrl = await snapshot.ref.getDownloadURL();
 
@@ -175,11 +175,11 @@ class _EmbroideryListScreenState extends State<EmbroideryListScreen>
           .doc(_currentTailorId!)
           .collection('embroidery_images')
           .add({
-        'imageUrl': downloadUrl,
-        'description': description,
-        'timestamp': FieldValue.serverTimestamp(),
-        'tailorId': _currentTailorId,
-      });
+            'imageUrl': downloadUrl,
+            'description': description,
+            'timestamp': FieldValue.serverTimestamp(),
+            'tailorId': _currentTailorId,
+          });
 
       if (!mounted) return;
 
@@ -188,20 +188,20 @@ class _EmbroideryListScreenState extends State<EmbroideryListScreen>
 
       // عرض رسالة نجاح
       _showSuccessSnackBar('تم رفع صورة التطريز بنجاح ✅');
-      
+
       setState(() => _isUploadingImage = false);
     } catch (e) {
       debugPrint('خطأ في رفع الصورة: $e');
-      
+
       if (!mounted) return;
-      
+
       // إغلاق dialog التحميل إن كان مفتوحًا
       try {
         Navigator.of(context, rootNavigator: true).pop();
       } catch (_) {}
-      
+
       _showErrorSnackBar('فشل رفع الصورة: ${e.toString()}');
-      
+
       if (mounted) {
         setState(() => _isUploadingImage = false);
       }
@@ -211,10 +211,10 @@ class _EmbroideryListScreenState extends State<EmbroideryListScreen>
   // حذف صورة تطريز
   Future<void> _deleteEmbroideryImage(String docId, String imageUrl) async {
     if (!mounted) return;
-    
+
     try {
       final bool? confirm = await _showDeleteConfirmDialog();
-      
+
       if (!mounted) return;
       if (confirm != true) return;
 
@@ -225,7 +225,9 @@ class _EmbroideryListScreenState extends State<EmbroideryListScreen>
 
       // حذف الصورة من Storage
       try {
-        final Reference imageRef = FirebaseStorage.instance.refFromURL(imageUrl);
+        final Reference imageRef = FirebaseStorage.instance.refFromURL(
+          imageUrl,
+        );
         await imageRef.delete();
       } catch (e) {
         debugPrint('خطأ في حذف الصورة من Storage: $e');
@@ -247,13 +249,13 @@ class _EmbroideryListScreenState extends State<EmbroideryListScreen>
       _showSuccessSnackBar('تم حذف صورة التطريز بنجاح ✅');
     } catch (e) {
       debugPrint('خطأ في حذف الصورة: $e');
-      
+
       if (!mounted) return;
-      
+
       try {
         Navigator.of(context, rootNavigator: true).pop();
       } catch (_) {}
-      
+
       _showErrorSnackBar('فشل حذف الصورة: ${e.toString()}');
     }
   }
@@ -309,9 +311,7 @@ class _EmbroideryListScreenState extends State<EmbroideryListScreen>
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(context, true),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red,
-            ),
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
             child: const Text('حذف'),
           ),
         ],
@@ -343,7 +343,7 @@ class _EmbroideryListScreenState extends State<EmbroideryListScreen>
 
   void _showSuccessSnackBar(String message) {
     if (!mounted) return;
-    
+
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Row(
@@ -363,7 +363,7 @@ class _EmbroideryListScreenState extends State<EmbroideryListScreen>
 
   void _showErrorSnackBar(String message) {
     if (!mounted) return;
-    
+
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Row(
@@ -507,11 +507,7 @@ class _EmbroideryListScreenState extends State<EmbroideryListScreen>
       decoration: const BoxDecoration(
         color: Colors.white,
         boxShadow: [
-          BoxShadow(
-            color: Colors.black12,
-            blurRadius: 4,
-            offset: Offset(0, 2),
-          ),
+          BoxShadow(color: Colors.black12, blurRadius: 4, offset: Offset(0, 2)),
         ],
       ),
       child: Column(
@@ -754,10 +750,12 @@ class _EmbroideryListScreenState extends State<EmbroideryListScreen>
                       ),
                     )
                   : const Icon(Icons.add_photo_alternate),
-              label: Text(_isUploadingImage ? 'جاري الرفع...' : 'إضافة صورة تطريز'),
+              label: Text(
+                _isUploadingImage ? 'جاري الرفع...' : 'إضافة صورة تطريز',
+              ),
               style: ElevatedButton.styleFrom(
-                backgroundColor: _isUploadingImage 
-                    ? Colors.grey 
+                backgroundColor: _isUploadingImage
+                    ? Colors.grey
                     : const Color(0xFF10B981),
                 foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(
@@ -934,7 +932,8 @@ class _EmbroideryListScreenState extends State<EmbroideryListScreen>
                                 ),
                                 const SizedBox(height: 4),
                                 Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
                                   children: [
                                     Flexible(
                                       child: Container(
@@ -949,7 +948,9 @@ class _EmbroideryListScreenState extends State<EmbroideryListScreen>
                                               Color(0xFF059669),
                                             ],
                                           ),
-                                          borderRadius: BorderRadius.circular(6),
+                                          borderRadius: BorderRadius.circular(
+                                            6,
+                                          ),
                                         ),
                                         child: const Text(
                                           'تطريز',
@@ -1195,12 +1196,12 @@ class _EmbroideryListScreenState extends State<EmbroideryListScreen>
   Widget _buildFloatingActionButton() {
     return FloatingActionButton.extended(
       onPressed: _isUploadingImage ? null : _uploadEmbroideryImage,
-      backgroundColor: _isUploadingImage 
-          ? Colors.grey 
+      backgroundColor: _isUploadingImage
+          ? Colors.grey
           : const Color(0xFF10B981),
       foregroundColor: Colors.white,
       elevation: _isUploadingImage ? 0 : 8,
-      icon: _isUploadingImage 
+      icon: _isUploadingImage
           ? const SizedBox(
               width: 20,
               height: 20,

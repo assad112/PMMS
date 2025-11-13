@@ -270,3 +270,4 @@ service firebase.storage {
 **الإصدار:** 1.0.0  
 **المطور:** AI Assistant
 
+

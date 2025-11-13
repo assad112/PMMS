@@ -43,3 +43,13 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Firebase sensitive files
+android/app/google-services.json
+lib/firebase_options.dart
+firebase.json
+.firebaserc
+
+# Documentation files (optional - remove if you want to include them)
+# BUG_FIXES_EMBROIDERY.md
+# EMBROIDERY_FEATURE_UPDATE.md
